@@ -1,0 +1,125 @@
+@import "tailwindcss";
+
+/* Class-based dark mode: the ThemeToggle stamps `.dark` on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #f9f9f8;
+  --foreground: #1a1a1b;
+  --muted: #6b7280;
+  --border: rgba(0, 0, 0, 0.12);
+  --tile-correct: #6aaa64;
+  --tile-present: #c9b458;
+  --tile-absent: #787c7e;
+  --key-bg: #d3d6da;
+  --key-fg: #1a1a1b;
+  --card: #ffffff;
+}
+
+.dark {
+  --background: #101012;
+  --foreground: #ececee;
+  --muted: #9ca3af;
+  --border: rgba(255, 255, 255, 0.14);
+  --tile-correct: #538d4e;
+  --tile-present: #b59f3b;
+  --tile-absent: #3a3a3c;
+  --key-bg: #565758;
+  --key-fg: #ececee;
+  --card: #1b1b1f;
+}
+
+/* Expose the palette to Tailwind as utility colors (bg-correct, etc.). */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-line: var(--border);
+  --color-correct: var(--tile-correct);
+  --color-present: var(--tile-present);
+  --color-absent: var(--tile-absent);
+  --color-key: var(--key-bg);
+  --color-keyfg: var(--key-fg);
+  --color-card: var(--card);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+/* One Wordle board square. Result colors are applied on top via
+   utility classes (static) or --reveal-bg (during the flip).
+   Lives in the components layer so border-color utilities win. */
+@layer components {
+  .tile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 3.5rem;
+    width: 3.5rem;
+    border: 2px solid transparent;
+    font-size: 1.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    user-select: none;
+  }
+}
+
+/* ---------- game animations ---------- */
+
+/* Letter typed into the active row. */
+@keyframes pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+.animate-pop {
+  animation: pop 110ms ease-in-out;
+}
+
+/* Tile reveal: flips closed, swaps to its result color at the midpoint
+   (--reveal-bg is set inline per tile), flips open. Staggered per column
+   via inline animation-delay. */
+@keyframes flip {
+  0% { transform: rotateX(0); }
+  45% { transform: rotateX(90deg); }
+  55% {
+    transform: rotateX(90deg);
+    background-color: var(--reveal-bg);
+    border-color: var(--reveal-bg);
+    color: #fff;
+  }
+  100% {
+    transform: rotateX(0);
+    background-color: var(--reveal-bg);
+    border-color: var(--reveal-bg);
+    color: #fff;
+  }
+}
+.tile-flip {
+  animation: flip 550ms ease both;
+}
+
+/* Invalid guess: shake the active row. */
+@keyframes shake {
+  10%, 90% { transform: translateX(-1px); }
+  20%, 80% { transform: translateX(2px); }
+  30%, 50%, 70% { transform: translateX(-4px); }
+  40%, 60% { transform: translateX(4px); }
+}
+.animate-shake {
+  animation: shake 500ms ease-in-out;
+}
+
+/* Toasts and new Worldle guess rows. */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-rise {
+  animation: rise 220ms ease-out;
+}
